@@ -1,0 +1,69 @@
+name: Render Animasi V2
+
+on:
+  workflow_dispatch:
+    inputs:
+      gaya:
+        description: "Gaya animasi"
+        type: choice
+        required: true
+        options:
+          - anthropic
+          - breakdown
+          - dan-koe
+          - graph
+          - kurzgesagt
+          - low-poly
+          - map-route
+          - minecraft
+          - minimalistic-graphics
+          - ps2
+          - roblox
+          - sims
+          - vox
+      spec:
+        description: "Isi JSON (kosongkan untuk contoh)"
+        type: string
+        required: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          if [ ! -f animasi-v2.zip ]; then
+            echo "::error::animasi-v2.zip belum ada di halaman utama repo. File yang ada:"; ls; exit 1
+          fi
+          unzip -o -q animasi-v2.zip -x '.github/*'
+          grep -q "render.js" kit/anim.py && test -f kit/render.js
+          echo "Memakai VERSI 2"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - name: Render
+        env:
+          GAYA: ${{ inputs.gaya }}
+          SPEC: ${{ inputs.spec }}
+        run: |
+          mkdir -p hasil
+          if [ -n "$SPEC" ]; then printf '%s' "$SPEC" > "hasil/$GAYA.json"; else cp "contoh/$GAYA.json" "hasil/$GAYA.json"; fi
+          python3 "skills/$GAYA/build.py" "hasil/$GAYA.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.gaya }}
+          path: |
+            hasil/*.mp4
+            hasil/*.jpg
+          if-no-files-found: error
