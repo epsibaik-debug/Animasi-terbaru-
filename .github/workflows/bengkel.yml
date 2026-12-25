@@ -1,0 +1,39 @@
+name: Render Bengkel Calvin
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: unzip -o -q animasi-hp.zip -x '.github/*'
+      - name: Pasang adegan bengkel
+        run: python3 patch.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - name: Render
+        run: |
+          mkdir -p hasil
+          printf '%s' '{"lines":["halo gue","CALVIN","OTOMOTIF"],"oof":"oof","board":["SMK","OTOMOTIF"],"hoodie":"#2456c8","beanie":"#ffc928"}' > hasil/roblox.json
+          python3 skills/roblox/build.py hasil/roblox.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-bengkel-calvin
+          path: |
+            hasil/*.mp4
+            hasil/*.jpg
+          if-no-files-found: error
