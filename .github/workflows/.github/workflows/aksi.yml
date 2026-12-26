@@ -1,0 +1,112 @@
+name: Video Aksi
+
+on:
+  workflow_dispatch:
+    inputs:
+      cerita:
+        description: Nama file cerita
+        default: cerita.json
+        type: string
+
+env:
+  CERITA: ${{ inputs.cerita }}
+
+jobs:
+  suara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buat suara
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts==7.4.1
+          python buat.py "$CERITA" suara
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: data
+          if-no-files-found: error
+
+  render:
+    needs: suara
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - name: Render
+        run: |
+          python buat.py halaman
+          N=$(python -c "import json;print(len(json.load(open('data/data.json'))['mulut']))")
+          B=${{ matrix.bagian }}
+          A=$((N*B/10))
+          node kit/render.js kerja frames "$A-$((N*(B+1)/10))"
+          mkdir -p potongan
+          ffmpeg -v error -framerate 30 -start_number $A -i frames/f%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p potongan/p$B.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potongan-${{ matrix.bagian }}
+          path: potongan
+          if-no-files-found: error
+
+  gabung:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: potongan-*
+          path: potongan
+          merge-multiple: true
+      - name: Gabung
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python buat.py gabung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-jadi
+          path: video.mp4
+          if-no-files-found: error
