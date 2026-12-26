@@ -1,0 +1,117 @@
+name: Cerita Calvin 3D Part 7
+
+on:
+  workflow_dispatch:
+
+jobs:
+  siapkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q cerita3d7.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - name: Buat suara
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          pip install edge-tts==7.4.1
+          python cerita3d7.py suara
+      - name: Cek adegan
+        run: |
+          python cerita3d7.py halaman
+          node kit/render.js kerja contoh "$(python cerita3d7.py cek)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contoh-gambar
+          path: contoh
+
+  render:
+    needs: siapkan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q cerita3d7.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - name: Render bagian ${{ matrix.bagian }}
+        run: |
+          python cerita3d7.py halaman
+          N=$(python -c "import json;print(len(json.load(open('data/data.json'))['mulut']))")
+          B=${{ matrix.bagian }}
+          node kit/render.js kerja frames "$((N*B/20))-$((N*(B+1)/20))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.bagian }}
+          path: frames
+
+  gabung:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q cerita3d7.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+      - name: Gabung video
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python cerita3d7.py gabung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cerita-calvin-3d-part7
+          path: cerita-calvin-3d-part7.mp4
+          if-no-files-found: error
