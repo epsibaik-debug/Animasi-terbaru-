@@ -1,0 +1,117 @@
+name: Video Part 2
+
+on:
+  workflow_dispatch:
+    inputs:
+      cerita:
+        description: Nama file cerita
+        default: cerita2.json
+        type: string
+
+env:
+  CERITA: ${{ inputs.cerita }}
+
+jobs:
+  suara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tulis cerita Part 2
+        run: |
+          cat > cerita2.json <<'CERITA_END'
+          {"judul":"PART 2: DUEL DI ATAP","penutup":"FOLLOW PART 3!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"nadia":{"cewek":true,"gaya":"nadia","rambut":"#5a2f1a","kulit":"#f7cfa8"},"baron":{"jurusan":"oto","gaya":"b2","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.34}},"adegan":[{"latar":"atap","waktu":"sore","kamera":"lebar","transisi":"iris","posisi":{"calvin":[-2.5,1],"baron":[2.5,0],"nadia":[-6,-4]},"siapa":"baron","teks":"Berani juga lo datang sendirian, Vin."},{"latar":"atap","waktu":"sore","kamera":"rendah","fokus":"calvin","transisi":"kilat","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"muka":{"calvin":"marah"},"siapa":"calvin","teks":"Gue datang buat nyelesaiin ini, Bang."},{"latar":"atap","waktu":"sore","kamera":"samping","laju":true,"posisi":{"calvin":[-4,1],"baron":[4,0]},"siaga":["calvin","baron"],"aksi":[["calvin","lari",[-1,1],0,0.6],["calvin","pukulKanan","baron",0.7,"tangkis"],["baron","hookKiri","calvin",1.6,"hindar"],["calvin","tendang","baron",2.6,"tangkis"]]},{"latar":"atap","waktu":"sore","kamera":"putar","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["baron","tampar","calvin",0.4,"kena"],["baron","tendang","calvin",1.5,"jatuh"]]},{"latar":"atap","waktu":"malam","kamera":"atas","transisi":"gelap","posisi":{"calvin":[-3,1],"nadia":[-5.5,-1],"baron":[3,0]},"muka":{"nadia":"panik"},"siapa":"nadia","teks":"Calvin! Bangun, Vin!"},{"latar":"atap","waktu":"hujan","kamera":"dekat","fokus":"calvin","transisi":"zoom","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"muka":{"calvin":"marah"},"siapa":"calvin","teks":"Belum selesai, Bang."},{"latar":"atap","waktu":"hujan","kamera":"samping","laju":true,"posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["baron","pukulKanan","calvin",0.3,"hindar"],["calvin","hookKiri","baron",1.1,"kena"],["calvin","tendang","baron",2.0,"kena"],["calvin","putar","baron",3.0,"kena"]]},{"latar":"atap","waktu":"hujan","kamera":"rendah","fokus":"calvin","lambat":true,"posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["calvin","terbang","baron",0.2,"jatuh"]]},{"latar":"atap","waktu":"malam","kamera":"sedang","transisi":"gelap","posisi":{"calvin":[-2,1],"baron":[2,0],"nadia":[-5,0]},"muka":{"baron":"kalah","calvin":"lega"},"siapa":"baron","teks":"Oke... lo menang. Tapi ada yang lebih kuat dari gue."}]}
+          CERITA_END
+      - name: Buat suara
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts==7.4.1
+          python buat.py "$CERITA" suara
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: data
+          if-no-files-found: error
+
+  render:
+    needs: suara
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - name: Render
+        run: |
+          python buat.py halaman
+          N=$(python -c "import json;print(len(json.load(open('data/data.json'))['mulut']))")
+          B=${{ matrix.bagian }}
+          A=$((N*B/10))
+          node kit/render.js kerja frames "$A-$((N*(B+1)/10))"
+          mkdir -p potongan
+          ffmpeg -v error -framerate 30 -start_number $A -i frames/f%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p potongan/p$B.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potongan-${{ matrix.bagian }}
+          path: potongan
+          if-no-files-found: error
+
+  gabung:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q calvin-aksi.zip -x "*.json"
+          unzip -n -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: potongan-*
+          path: potongan
+          merge-multiple: true
+      - name: Gabung
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python buat.py gabung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-jadi
+          path: video.mp4
+          if-no-files-found: error
