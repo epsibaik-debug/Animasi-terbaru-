@@ -1,0 +1,159 @@
+name: Cerita Calvin Semua Episode
+
+on:
+  workflow_dispatch:
+
+jobs:
+  siapkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        ep: [1, 2, 3, 4, 5, 6]
+    env:
+      PART: ${{ matrix.ep }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q semua.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - name: Buat suara
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          pip install edge-tts==7.4.1
+          python semua.py suara
+      - name: Cek adegan
+        run: |
+          python semua.py halaman
+          node kit/render.js kerja contoh "$(python semua.py cek)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.ep }}
+          path: data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contoh-gambar-ep${{ matrix.ep }}
+          path: contoh
+
+  render:
+    needs: siapkan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        ep: [1, 2, 3, 4, 5, 6]
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q semua.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-${{ matrix.ep }}
+          path: data
+      - name: Render episode ${{ matrix.ep }} bagian ${{ matrix.bagian }}
+        run: |
+          python semua.py halaman
+          N=$(python -c "import json;print(len(json.load(open('data/data.json'))['mulut']))")
+          B=${{ matrix.bagian }}
+          A=$((N*B/10))
+          node kit/render.js kerja frames "$A-$((N*(B+1)/10))"
+          mkdir -p potongan
+          ffmpeg -v error -framerate 30 -start_number $A -i frames/f%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p potongan/p${{ matrix.bagian }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potongan-${{ matrix.ep }}-${{ matrix.bagian }}
+          path: potongan
+          retention-days: 3
+
+  rakit:
+    needs: render
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ep: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q semua.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-${{ matrix.ep }}
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: potongan-${{ matrix.ep }}-*
+          path: potongan
+          merge-multiple: true
+      - name: Rakit episode
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python semua.py gabung
+          mv cerita-calvin-ep.mp4 ep${{ matrix.ep }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-ep${{ matrix.ep }}
+          path: ep${{ matrix.ep }}.mp4
+          if-no-files-found: error
+
+  satukan:
+    needs: rakit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: |
+          unzip -o -q semua.zip -x '.github/*'
+          if [ -f rekaman.zip ]; then mkdir -p rekaman && unzip -o -j -q rekaman.zip -d rekaman; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: video-ep*
+          path: video
+          merge-multiple: true
+      - name: Gabung jadi satu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python semua.py satukan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cerita-calvin-full
+          path: cerita-calvin-full.mp4
+          if-no-files-found: error
