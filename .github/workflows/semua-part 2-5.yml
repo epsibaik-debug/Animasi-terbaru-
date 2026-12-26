@@ -1,0 +1,144 @@
+name: Semua Part
+
+on:
+  workflow_dispatch:
+
+jobs:
+  suara:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: unzip -o -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tulis semua cerita
+        run: |
+          cat > cerita1.json <<'CERITA_END'
+          {"judul":"CALVIN VS GENG MOTOR","penutup":"FOLLOW PART 2!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"nadia":{"cewek":true,"gaya":"nadia","rambut":"#5a2f1a","kulit":"#f7cfa8"},"reno":{"jurusan":"oto","gaya":"b1","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.22},"anak1":{"jurusan":"oto","gaya":"b4","rambut":"#17110f"},"baron":{"jurusan":"oto","gaya":"b2","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.34}},"adegan":[{"latar":"gang","waktu":"sore","kamera":"lebar","transisi":"iris","posisi":{"calvin":[-2.5,2],"nadia":[-4.5,1]},"siapa":"nadia","teks":"Vin, lewat jalan lain aja. Perasaanku nggak enak.","aksi":[["calvin","jalan",[-1.5,2],0,2]]},{"latar":"gang","waktu":"sore","kamera":"rendah","fokus":"reno","transisi":"kilat","posisi":{"reno":[2.5,-1],"anak1":[5,-3]},"siapa":"reno","teks":"Mau ke mana, Calvin? Urusan kita belum selesai."},{"latar":"gang","waktu":"malam","kamera":"dekat","fokus":"calvin","transisi":"zoom","posisi":{"calvin":[-2,1],"nadia":[-4.6,-1]},"muka":{"calvin":"marah","nadia":"panik"},"siapa":"calvin","teks":"Nad, mundur. Biar gue yang hadapi."},{"latar":"gang","waktu":"malam","kamera":"samping","laju":true,"posisi":{"calvin":[-4,1],"reno":[4,0]},"siaga":["calvin","reno"],"aksi":[["reno","lari",[1.2,0.5],0,0.7],["reno","pukulKanan","calvin",0.8,"hindar"],["calvin","hookKiri","reno",1.7,"kena"],["reno","tendang","calvin",2.7,"tangkis"]]},{"latar":"gang","waktu":"malam","kamera":"putar","posisi":{"calvin":[-1.8,1],"reno":[1.6,0],"nadia":[-6,-3]},"siaga":["calvin","reno"],"muka":{"nadia":"panik"},"aksi":[["calvin","pukulKanan","reno",0.3,"tangkis"],["reno","tampar","calvin",1.2,"kena"],["calvin","tendang","reno",2.3,"kena"]]},{"latar":"gang","waktu":"hujan","kamera":"rendah","fokus":"calvin","transisi":"gelap","lambat":true,"posisi":{"calvin":[-2.5,1],"reno":[1.5,0]},"siaga":["calvin","reno"],"aksi":[["calvin","terbang","reno",0.2,"jatuh"]]},{"latar":"gang","waktu":"hujan","kamera":"atas","transisi":"geser","posisi":{"calvin":[-2,1],"anak1":[3,-1],"nadia":[-5,-2]},"siapa":"nadia","teks":"Vin! Awas di belakang!","aksi":[["anak1","pukulKanan","calvin",0.9,"hindar"],["calvin","putar","anak1",1.9,"jatuh"]]},{"latar":"gang","waktu":"malam","kamera":"rendah","fokus":"baron","transisi":"gelap","posisi":{"baron":[1,-3]},"siapa":"baron","teks":"Cukup. Sekarang lawan lo gue.","aksi":[["baron","jalan",[0,2],0,2.5]]}]}
+          CERITA_END
+          cat > cerita2.json <<'CERITA_END'
+          {"judul":"PART 2: DUEL DI ATAP","penutup":"FOLLOW PART 3!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"nadia":{"cewek":true,"gaya":"nadia","rambut":"#5a2f1a","kulit":"#f7cfa8"},"baron":{"jurusan":"oto","gaya":"b2","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.34}},"adegan":[{"latar":"atap","waktu":"sore","kamera":"lebar","transisi":"iris","posisi":{"calvin":[-2.5,1],"baron":[2.5,0],"nadia":[-6,-4]},"siapa":"baron","teks":"Berani juga lo datang sendirian, Vin."},{"latar":"atap","waktu":"sore","kamera":"rendah","fokus":"calvin","transisi":"kilat","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"muka":{"calvin":"marah"},"siapa":"calvin","teks":"Gue datang buat nyelesaiin ini, Bang."},{"latar":"atap","waktu":"sore","kamera":"samping","laju":true,"posisi":{"calvin":[-4,1],"baron":[4,0]},"siaga":["calvin","baron"],"aksi":[["calvin","lari",[-1,1],0,0.6],["calvin","pukulKanan","baron",0.7,"tangkis"],["baron","hookKiri","calvin",1.6,"hindar"],["calvin","tendang","baron",2.6,"tangkis"]]},{"latar":"atap","waktu":"sore","kamera":"putar","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["baron","tampar","calvin",0.4,"kena"],["baron","tendang","calvin",1.5,"jatuh"]]},{"latar":"atap","waktu":"malam","kamera":"atas","transisi":"gelap","posisi":{"calvin":[-3,1],"nadia":[-5.5,-1],"baron":[3,0]},"muka":{"nadia":"panik"},"siapa":"nadia","teks":"Calvin! Bangun, Vin!"},{"latar":"atap","waktu":"hujan","kamera":"dekat","fokus":"calvin","transisi":"zoom","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"muka":{"calvin":"marah"},"siapa":"calvin","teks":"Belum selesai, Bang."},{"latar":"atap","waktu":"hujan","kamera":"samping","laju":true,"posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["baron","pukulKanan","calvin",0.3,"hindar"],["calvin","hookKiri","baron",1.1,"kena"],["calvin","tendang","baron",2.0,"kena"],["calvin","putar","baron",3.0,"kena"]]},{"latar":"atap","waktu":"hujan","kamera":"rendah","fokus":"calvin","lambat":true,"posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"siaga":["calvin","baron"],"aksi":[["calvin","terbang","baron",0.2,"jatuh"]]},{"latar":"atap","waktu":"malam","kamera":"sedang","transisi":"gelap","posisi":{"calvin":[-2,1],"baron":[2,0],"nadia":[-5,0]},"muka":{"baron":"kalah","calvin":"lega"},"siapa":"baron","teks":"Oke... lo menang. Tapi ada yang lebih kuat dari gue."}]}
+          CERITA_END
+          cat > cerita3.json <<'CERITA_END'
+          {"judul":"PART 3: MUSUH BARU","penutup":"FOLLOW PART 4!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"nadia":{"cewek":true,"gaya":"nadia","rambut":"#5a2f1a","kulit":"#f7cfa8"},"anak1":{"jurusan":"oto","gaya":"b4","rambut":"#17110f"},"raven":{"jurusan":"hotel","gaya":"b1","rambut":"#c9ced8","kulit":"#dca277","skala":1.3}},"adegan":[{"latar":"kelas","waktu":"siang","kamera":"sedang","posisi":{"calvin":[-2,1],"nadia":[2,1]},"transisi":"iris","siapa":"nadia","teks":"Vin, Baron bilang ada yang lebih kuat. Siapa dia?"},{"latar":"lapangan","waktu":"siang","kamera":"rendah","posisi":{"raven":[1,-2],"anak1":[4,-3]},"transisi":"kilat","fokus":"raven","siapa":"raven","teks":"Jadi ini bocah yang ngalahin Baron? Kecil banget."},{"latar":"lapangan","waktu":"siang","kamera":"sedang","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"muka":{"calvin":"marah"},"siapa":"calvin","teks":"Gue nggak cari ribut. Pergi dari sekolah gue."},{"latar":"lapangan","waktu":"sore","kamera":"samping","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"laju":true,"aksi":[["calvin","pukulKanan","raven",0.4,"tangkis"],["raven","tampar","calvin",1.3,"kena"],["calvin","tendang","raven",2.3,"hindar"]],"siaga":["raven","calvin"]},{"latar":"lapangan","waktu":"sore","kamera":"rendah","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"lambat":true,"fokus":"raven","aksi":[["raven","putar","calvin",0.4,"jatuh"]],"siaga":["calvin","raven"]},{"latar":"lapangan","waktu":"hujan","kamera":"dekat","posisi":{"calvin":[-2,1],"nadia":[-4,0]},"transisi":"gelap","fokus":"calvin","muka":{"calvin":"kalah","nadia":"cemas"},"siapa":"raven","teks":"Malam Minggu, gudang bengkel. Datang, atau temen lo yang kena."}]}
+          CERITA_END
+          cat > cerita4.json <<'CERITA_END'
+          {"judul":"PART 4: SEKUTU","penutup":"FOLLOW PART 5!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"anak1":{"jurusan":"oto","gaya":"b4","rambut":"#17110f"},"baron":{"jurusan":"oto","gaya":"b2","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.34},"raven":{"jurusan":"hotel","gaya":"b1","rambut":"#c9ced8","kulit":"#dca277","skala":1.3}},"adegan":[{"latar":"atap","waktu":"sore","kamera":"sedang","posisi":{"calvin":[-2,1],"baron":[2,0]},"transisi":"iris","siapa":"baron","teks":"Lo nggak bakal menang sendirian. Gue ajarin."},{"latar":"atap","waktu":"sore","kamera":"samping","posisi":{"calvin":[-2.5,1],"baron":[2.5,0]},"laju":true,"aksi":[["calvin","pukulKanan","baron",0.3,"tangkis"],["baron","hookKiri","calvin",1.2,"hindar"],["calvin","putar","baron",2.2,"tangkis"]],"siaga":["baron","calvin"]},{"latar":"atap","waktu":"malam","kamera":"dekat","posisi":{"calvin":[-2,1],"baron":[2,0]},"fokus":"calvin","transisi":"zoom","siapa":"calvin","teks":"Kenapa lo mau bantu gue, Bang?"},{"latar":"atap","waktu":"malam","kamera":"rendah","posisi":{"calvin":[-2,1],"baron":[2,0]},"fokus":"baron","siapa":"baron","teks":"Karena lo berani. Dan Raven juga musuh gue."},{"latar":"gudang","waktu":"malam","kamera":"lebar","posisi":{"calvin":[-3,2],"baron":[-5,0],"raven":[2,-2],"anak1":[5,-1]},"transisi":"kilat","siapa":"raven","teks":"Oh, bawa bekas jagoan sekolah. Lucu."},{"latar":"gudang","waktu":"malam","kamera":"putar","posisi":{"calvin":[-3,1],"baron":[-4,-3],"anak1":[2,0]},"aksi":[["anak1","pukulKanan","calvin",0.3,"hindar"],["calvin","hookKiri","anak1",1.2,"kena"],["baron","tendang","anak1",2.2,"jatuh"]],"siaga":["baron","anak1","calvin"]},{"latar":"gudang","waktu":"malam","kamera":"rendah","posisi":{"baron":[-2,0],"raven":[2,0],"calvin":[-5,2]},"fokus":"raven","lambat":true,"aksi":[["baron","pukulKanan","raven",0.3,"hindar"],["raven","putar","baron",1.3,"jatuh"]],"siaga":["baron","raven"]},{"latar":"gudang","waktu":"malam","kamera":"dekat","posisi":{"calvin":[-2.5,1],"baron":[-4.5,-2],"raven":[2.5,0]},"fokus":"calvin","transisi":"gelap","muka":{"calvin":"marah"},"siapa":"calvin","teks":"Sekarang giliran gue."}]}
+          CERITA_END
+          cat > cerita5.json <<'CERITA_END'
+          {"judul":"PART 5: TAMAT","penutup":"TAMAT. TERIMA KASIH!","tokoh":{"calvin":{"gaya":"calvin","rambut":"#1b1210","kulit":"#f1bd92"},"nadia":{"cewek":true,"gaya":"nadia","rambut":"#5a2f1a","kulit":"#f7cfa8"},"baron":{"jurusan":"oto","gaya":"b2","rambut":"#0d0b0a","kulit":"#b8794f","skala":1.34},"raven":{"jurusan":"hotel","gaya":"b1","rambut":"#c9ced8","kulit":"#dca277","skala":1.3}},"adegan":[{"latar":"gudang","waktu":"malam","kamera":"samping","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"laju":true,"transisi":"kilat","aksi":[["raven","lari",[0.8,0.3],0,0.6],["raven","pukulKanan","calvin",0.7,"hindar"],["calvin","hookKiri","raven",1.6,"kena"],["raven","tendang","calvin",2.6,"tangkis"]],"siaga":["calvin","raven"]},{"latar":"gudang","waktu":"malam","kamera":"putar","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"aksi":[["raven","tampar","calvin",0.3,"kena"],["raven","tendang","calvin",1.4,"jatuh"]],"siaga":["calvin","raven"]},{"latar":"gudang","waktu":"malam","kamera":"atas","posisi":{"calvin":[-3,1],"nadia":[-5,3],"raven":[3,0]},"transisi":"gelap","muka":{"nadia":"panik"},"siapa":"nadia","teks":"Calvin! Kamu bisa, Vin! Jangan nyerah!"},{"latar":"gudang","waktu":"malam","kamera":"rendah","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"fokus":"calvin","transisi":"zoom","muka":{"calvin":"marah"},"siapa":"calvin","teks":"Gue berdiri bukan buat gue doang."},{"latar":"gudang","waktu":"malam","kamera":"samping","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"laju":true,"aksi":[["raven","pukulKanan","calvin",0.3,"tangkis"],["calvin","pukulKanan","raven",1.1,"kena"],["calvin","hookKiri","raven",1.9,"kena"],["calvin","putar","raven",2.9,"kena"]],"siaga":["calvin","raven"]},{"latar":"gudang","waktu":"malam","kamera":"rendah","posisi":{"calvin":[-2.5,1],"raven":[2.5,0]},"fokus":"calvin","lambat":true,"aksi":[["calvin","terbang","raven",0.3,"jatuh"]],"siaga":["raven","calvin"]},{"latar":"gudang","waktu":"malam","kamera":"sedang","posisi":{"calvin":[-2,1],"raven":[2,0],"baron":[-5,-1]},"muka":{"raven":"kalah","calvin":"lega"},"transisi":"gelap","siapa":"raven","teks":"Cukup. Gue kalah. Kami nggak bakal ganggu lagi."},{"latar":"lapangan","waktu":"siang","kamera":"lebar","posisi":{"calvin":[-1.5,2],"nadia":[1.5,2],"baron":[-4.5,0],"raven":[4.5,0]},"transisi":"iris","muka":{"calvin":"lega","nadia":"lega"},"siapa":"calvin","teks":"Menang itu bukan soal siapa paling kuat. Tapi siapa yang berani berhenti."}]}
+          CERITA_END
+      - name: Buat suara
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts==7.4.1
+          sed -i 's/"anak1": (m.L, -4)/&, "raven": (m.L, -22)/' buat.py
+          python buat.py cerita${{ matrix.part }}.json suara
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.part }}
+          path: data
+
+  render:
+    needs: suara
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5]
+        bagian: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: unzip -o -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npx --yes playwright@1.49.1 install-deps chromium
+          bash kit/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-${{ matrix.part }}
+          path: data
+      - name: Render
+        run: |
+          sed -i "s/'PERHOTELAN'/'RAVEN'/" aksi.html
+          python buat.py halaman
+          N=$(python -c "import json;print(len(json.load(open('data/data.json'))['mulut']))")
+          B=${{ matrix.bagian }}
+          A=$((N*B/10))
+          node kit/render.js kerja frames "$A-$((N*(B+1)/10))"
+          mkdir -p potongan
+          ffmpeg -v error -framerate 30 -start_number $A -i frames/f%05d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p potongan/p$B.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potongan-${{ matrix.part }}-${{ matrix.bagian }}
+          path: potongan
+
+  gabung:
+    needs: render
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buka zip
+        run: unzip -o -q calvin-aksi.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data-${{ matrix.part }}
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: potongan-${{ matrix.part }}-*
+          path: potongan
+          merge-multiple: true
+      - name: Gabung
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python buat.py gabung
+          mv video.mp4 part${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-part${{ matrix.part }}
+          path: part${{ matrix.part }}.mp4
+          if-no-files-found: error
+
+  tamat:
+    needs: gabung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: video-part*
+          path: v
+          merge-multiple: true
+      - name: Satukan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          for n in 1 2 3 4 5; do echo "file 'v/part$n.mp4'"; done > daftar.txt
+          ffmpeg -v error -f concat -safe 0 -i daftar.txt -c copy film-lengkap.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-lengkap
+          path: film-lengkap.mp4
+          if-no-files-found: error
